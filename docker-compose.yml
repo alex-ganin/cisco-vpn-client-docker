@@ -1,0 +1,30 @@
+---
+services:
+  cisco-vpn:
+    image: cisco-vpn
+    container_name: cisco-vpn
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+    environment:
+      - OPENCONNECT_HOST=vpn-host
+      - OPENCONNECT_USERNAME=vpn-user
+      - OPENCONNECT_PASSWORD=vpn-password
+      # - OPENCONNECT_GROUP=""
+      # Опционально: если сервер использует недоверенный сертификат
+      # - OPENCONNECT_OPTIONS=--servercert sha256:your_cert_hash
+    ports:
+      - "127.0.0.1:8123:8123"   # HTTP
+      - "127.0.0.1:11080:11080" # SOCKS5
+    restart: unless-stopped
+
+  rdp-tunnel:
+    image: alpine/socat
+    container_name: rdp-tunnel
+    ports:
+      - "127.0.0.1:33381:3389"
+    command: tcp-listen:3389,fork,reuseaddr socks5:cisco-vpn:rdp.server.local:3389,socksport=11080
+    depends_on:
+      - cisco-vpn
+    restart: always
