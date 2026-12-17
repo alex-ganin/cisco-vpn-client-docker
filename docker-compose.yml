@@ -14,10 +14,15 @@ services:
       # - OPENCONNECT_GROUP=""
       # Опционально: если сервер использует недоверенный сертификат
       # - OPENCONNECT_OPTIONS=--servercert sha256:your_cert_hash
+      # Пауза (в секундах) между попытками переподключения к VPN
+      - RECONNECT_DELAY=10
+      # Сколько неудачных попыток переподключения подряд считать отказом
+      - MAX_RECONNECT_ATTEMPTS=3
     ports:
       - "127.0.0.1:8123:8123"   # HTTP
       - "127.0.0.1:11080:11080" # SOCKS5
-    restart: unless-stopped
+    # После исчерпания попыток контейнер выключается и НЕ перезапускается автоматически
+    restart: "no"
 
   rdp-tunnel:
     image: alpine/socat
